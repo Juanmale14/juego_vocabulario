@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Vocabulary Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .animal-display {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 3px solid #e9ecef;
+        }
+
+        .animal-emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .animal-question {
+            font-size: 1.4em;
+            color: #495057;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .answer-input {
+            font-size: 1.3em;
+            padding: 15px;
+            border: 3px solid #dee2e6;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .answer-input:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.3);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-check {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .btn-hint {
+            background: linear-gradient(45deg, #feca57, #ff9ff3);
+            color: white;
+        }
+
+        .btn-next {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .feedback {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .feedback.hint {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+
+        .progress {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .completion-message {
+            background: linear-gradient(45deg, #feca57, #ff9ff3);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .animal-emoji {
+                font-size: 3em;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 200px;
+            }
+        }
+    </style>
+<style type="text/css">
+.grande { font-size: 60px; }
+</style>
+<script>
+// Escribir aqui el código Javascript
+</script>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🐾 Animal Vocabulary Game 🐾</h1>
+            <div class="score">Score: <span id="score">0</span> / <span id="total">20</span></div>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+        </div>
+
+        <div class="animal-display">
+            <span class="animal-emoji" id="animalEmoji">🐯</span>
+            <div class="animal-question">What animal is this?</div>
+        </div>
+
+        <div class="input-section">
+            <input type="text" class="answer-input" id="answerInput" placeholder="Type the animal name..." autocomplete="off">
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-check" id="checkBtn" style="display: inline-block;">Check Answer</button>
+            <button class="btn btn-hint" id="hintBtn" style="display: inline-block;">Get Hint</button>
+            <button class="btn btn-next" id="nextBtn" style="display: none;">Next Animal</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        class AnimalVocabularyGame {
+            constructor() {
+                this.animals = [
+                    { name: 'DOG', emoji: '🐶', hint: 'Man\'s best friend. It barks and wags its tail.' },
+                    { name: 'CAT', emoji: '🐱', hint: 'It meows and likes to catch mice. It purrs when happy.' },
+                    { name: 'LION', emoji: '🦁', hint: 'The king of the jungle. It has a big mane and roars.' },
+                    { name: 'TIGER', emoji: '🐯', hint: 'Orange with black stripes. It\'s a big wild cat.' },
+                    { name: 'ELEPHANT', emoji: '🐘', hint: 'The largest land animal. It has a long trunk.' },
+                    { name: 'GIRAFFE', emoji: '🦒', hint: 'The tallest animal. It has a very long neck.' },
+                    { name: 'ZEBRA', emoji: '🦓', hint: 'Like a horse but with black and white stripes.' },
+                    { name: 'MONKEY', emoji: '🐵', hint: 'It swings from trees and likes bananas.' },
+                    { name: 'BEAR', emoji: '🐻', hint: 'A big, furry animal that likes honey and fish.' },
+                    { name: 'WOLF', emoji: '🐺', hint: 'Like a wild dog. It howls at the moon.' },
+                    { name: 'FOX', emoji: '🦊', hint: 'Orange and clever. It has a bushy tail.' },
+                    { name: 'RABBIT', emoji: '🐰', hint: 'It hops and has long ears. It likes carrots.' },
+                    { name: 'DEER', emoji: '🦌', hint: 'It lives in the forest and can jump very high.' },
+                    { name: 'HORSE', emoji: '🐴', hint: 'People can ride on it. It gallops and neighs.' },
+                    { name: 'COW', emoji: '🐄', hint: 'It gives us milk and says "moo".' },
+                    { name: 'PIG', emoji: '🐷', hint: 'Pink and round. It likes to roll in mud.' },
+                    { name: 'SHEEP', emoji: '🐑', hint: 'White and fluffy. We get wool from it.' },
+                    { name: 'CHICKEN', emoji: '🐔', hint: 'It lays eggs and says "cluck cluck".' },
+                    { name: 'DUCK', emoji: '🦆', hint: 'It swims in ponds and says "quack".' },
+                    { name: 'FISH', emoji: '🐟', hint: 'It lives in water and swims with fins.' }
+                ];
+
+                this.currentIndex = 0;
+                this.score = 0;
+                this.hintUsed = false;
+                this.shuffleAnimals();
+                this.initializeElements();
+                this.setupEventListeners();
+                this.displayCurrentAnimal();
+            }
+
+            shuffleAnimals() {
+                for (let i = this.animals.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.animals[i], this.animals[j]] = [this.animals[j], this.animals[i]];
+                }
+            }
+
+            initializeElements() {
+                this.animalEmoji = document.getElementById('animalEmoji');
+                this.answerInput = document.getElementById('answerInput');
+                this.checkBtn = document.getElementById('checkBtn');
+                this.hintBtn = document.getElementById('hintBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.feedback = document.getElementById('feedback');
+                this.scoreElement = document.getElementById('score');
+                this.totalElement = document.getElementById('total');
+                this.progressBar = document.getElementById('progressBar');
+            }
+
+            setupEventListeners() {
+                this.checkBtn.addEventListener('click', () => this.checkAnswer());
+                this.hintBtn.addEventListener('click', () => this.showHint());
+                this.nextBtn.addEventListener('click', () => this.nextAnimal());
+                
+                this.answerInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.checkAnswer();
+                    }
+                });
+
+                this.answerInput.addEventListener('input', () => {
+                    this.clearFeedback();
+                });
+            }
+
+            displayCurrentAnimal() {
+                if (this.currentIndex >= this.animals.length) {
+                    this.showCompletion();
+                    return;
+                }
+
+                const animal = this.animals[this.currentIndex];
+                this.animalEmoji.textContent = animal.emoji;
+                this.answerInput.value = '';
+                this.answerInput.focus();
+                this.hintUsed = false;
+                this.clearFeedback();
+                this.updateProgress();
+                
+                this.checkBtn.style.display = 'inline-block';
+                this.hintBtn.style.display = 'inline-block';
+                this.nextBtn.style.display = 'none';
+            }
+
+            checkAnswer() {
+                const userAnswer = this.answerInput.value.trim().toUpperCase();
+                const correctAnswer = this.animals[this.currentIndex].name;
+
+                if (userAnswer === correctAnswer) {
+                    this.showFeedback('🎉 Excellent! That\'s correct!', 'correct');
+                    this.score++;
+                    this.updateScore();
+                    this.checkBtn.style.display = 'none';
+                    this.hintBtn.style.display = 'none';
+                    this.nextBtn.style.display = 'inline-block';
+                } else if (userAnswer === '') {
+                    this.showFeedback('Please type your answer first!', 'hint');
+                } else {
+                    this.showFeedback(`❌ Not quite right. Try again! The correct answer is "${correctAnswer}"`, 'incorrect');
+                    this.checkBtn.style.display = 'none';
+                    this.hintBtn.style.display = 'none';
+                    this.nextBtn.style.display = 'inline-block';
+                }
+            }
+
+            showHint() {
+                const hint = this.animals[this.currentIndex].hint;
+                this.showFeedback(`💡 Hint: ${hint}`, 'hint');
+                this.hintUsed = true;
+            }
+
+            nextAnimal() {
+                this.currentIndex++;
+                this.displayCurrentAnimal();
+            }
+
+            showFeedback(message, type) {
+                this.feedback.textContent = message;
+                this.feedback.className = `feedback ${type}`;
+            }
+
+            clearFeedback() {
+                this.feedback.textContent = '';
+                this.feedback.className = 'feedback';
+            }
+
+            updateScore() {
+                this.scoreElement.textContent = this.score;
+            }
+
+            updateProgress() {
+                const progress = (this.currentIndex / this.animals.length) * 100;
+                this.progressBar.style.width = `${progress}%`;
+            }
+
+            showCompletion() {
+                const percentage = Math.round((this.score / this.animals.length) * 100);
+                let message = '';
+                
+                if (percentage >= 90) {
+                    message = `🌟 Outstanding! You got ${this.score}/${this.animals.length} correct (${percentage}%)! You're an animal vocabulary expert!`;
+                } else if (percentage >= 70) {
+                    message = `🎉 Great job! You got ${this.score}/${this.animals.length} correct (${percentage}%)! Keep practicing!`;
+                } else if (percentage >= 50) {
+                    message = `👍 Good effort! You got ${this.score}/${this.animals.length} correct (${percentage}%)! Try again to improve!`;
+                } else {
+                    message = `💪 Keep trying! You got ${this.score}/${this.animals.length} correct (${percentage}%)! Practice makes perfect!`;
+                }
+
+                this.animalEmoji.textContent = '🏆';
+                document.querySelector('.animal-question').textContent = 'Game Complete!';
+                document.querySelector('.input-section').style.display = 'none';
+                document.querySelector('.buttons').innerHTML = `
+                    <button class="btn btn-next" onclick="location.reload()">Play Again</button>
+                `;
+                this.showFeedback(message, 'correct');
+                
+                // Add completion message
+                const completionDiv = document.createElement('div');
+                completionDiv.className = 'completion-message';
+                completionDiv.innerHTML = `
+                    <h3>🎓 Learning Summary</h3>
+                    <p>You've practiced ${this.animals.length} animal names in English!</p>
+                    <p>Remember to keep practicing these words every day.</p>
+                `;
+                document.querySelector('.game-container').appendChild(completionDiv);
+            }
+        }
+
+        // Start the game when the page loads
+        window.addEventListener('load', () => {
+            new AnimalVocabularyGame();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9663731b85f16672',t:'MTc1MzY5NTk4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border: medium; visibility: hidden;"></iframe>
+
+
+</body></html>
